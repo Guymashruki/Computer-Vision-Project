@@ -59,14 +59,14 @@ def run_main_routine_loop(video_path=None):
         # if first frame then
         if fame_counter == 1:
             # get the width and height from the shape of result.orig_img
-            height, width, channels = [0, 0, 0]
+            height, width, channels = result.orig_img.shape
 
 
             # save the first frame from result.orig_img as 'background.png'  using cv2.imwwrite
-            cv2.imwrite('background.png', np.zeros((height, width, channels), np.uint8)) #!!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!!
+            cv2.imwrite('background.png', result.orig_img) #!!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!!
 
             # Initialize routine routine_map as a frame of ones as size of the result.orig_img
-            routine_map = np.ones((0, 0, 0), dtype=np.float32)  #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+            routine_map = np.ones((height,width ,channels), dtype=np.float32)  #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
             # ---------------------------------------------------------lab3---------------------------------------------------
             
             # --------------------------------- Lab 4 ---------------------------------------------------------------------------
@@ -222,60 +222,84 @@ def download_missing_video_files(video_link=None,
 # --------------------------------- Lab 3 ---------------------------------------------------------------------------
 def detect_objects(result=None):
 
-    bboxes = []  # please !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line to Extract bounding box coordinates (x,y,x,y) as a list of integers from results
+    bboxes = result.boxes.xyxy.numpy().astype(int).tolist()  # please !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line to Extract bounding box coordinates (x,y,x,y) as a list of integers from results
     # extract labels, and confidences
-    labels = [] # please !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line labels are the cls field inside boxes
-    confidences = [] # please !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line confidence is the conf field
+    labels = result.boxes.cls.tolist() # please !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line labels are the cls field inside boxes
+    confidences = result.boxes.conf.tolist() # please !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line confidence is the conf field
     return bboxes, labels, confidences
 
 
 def track_objects(result=None, bboxes=None, labels=None, confidences=None, tracked_objects=None, bbox_path=None,
                   save_bbox_images=False):
+    tst = 1
     # extract the current_ids from the result,boxes.id only if its not None else currnet_id = -1
-
+    if not result.boxes.id is None:
+        current_ids = result.boxes.id.tolist()
+    else:
+        current_ids = -1
     # go over all the bboxes and:
+
+    for index, bbox in enumerate(bboxes):
+
         # extract x_upper_left, y_upper_left, x_lower_right, y_lower_right from the bounding box as numpy to list
-
+        x_upper_left, y_upper_left, x_lower_right, y_lower_right =bbox
         # Extract tracked object information (track_id, object_name, time_date, confidence)
-
+        (track_id, object_name, time_date, confidence) = (current_ids[index], labels[index], time_date[index], confidence[index])
         # crop the bounding box from the frame
-
+        cropped_frame = result.orig_img[y_upper_left:y_lower_right, x_upper_left:x_lower_right, :]
         # resize the bounding box to 72X72 pixels
+        cropped_frame = cv2.resize(cropped_frame, (72,72))
 
+        bbox_image_path = ""
         # if save_bbox_images is True
+        if save_bbox_images:
+
             # bounding box image name is the track_id_time_date.jpg
-
+            filename = f"{object_name}_{track_id}_{time_date}.jpg"
             # Save bounding box image to the bbox_path
-        # else
+            if bbox_path:
+                filepath = os.path.join(bbox_path, filename)
+            else:
+                filepath = filename
+
             #bbox_image_path equals empty string
-
+            cv2.imwrite(filepath, cropped_frame)
+            bbox_image_path = filepath
         # Add tracked track_id, object_name, time_date, bbox_image_path confidence to a tracked_objects dictionary with the track_id as its key
-
+        tracked_objects[track_id] = {
+            "object_name": object_name,
+            "time_date": time_date,
+            "confidence": confidence,
+            "bbox_image_path": bbox_image_path
+        }
 
     return tracked_objects
 
 
 def init_system(video_path=None):
     # Initialize YOLOv8 model - name it "model" put in the weights of yolov8n.pt
+    model=YOLO('yolov8x.pt')
     # set the results to be the model.track of the video_path with setting stream param to true
     results = iter([0,0])# !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line
-
+    results = model.track(source=video_path,stream=True)
     # set path for the bounding box images as ./bbox_images
     bbox_path = './bbox_images'
     # if bbox_path doesn't exists (using os.path.exists) then create bbox_path using os.path makeing dir
-
+    if not os.path.exists(bbox_path):
+        os.makedirs(bbox_path)
 
     ######################## tracker + detector + recognizer #############################
     csv_filename = 'tracked_objects.csv'  # !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line csv file name is tracked_objects.csv
 
     # if csv file exists then delete it (use os.path.exists and os.remove)
-
+    if os.path.exists(csv_filename):
+        os.remove(csv_filename)
 
     # create a list of csv_header with the following  'bbox', 'track_id', 'object_name', 'time_date',
     # 'bbox_image_path', 'confidence', 'score'
-
+    csv_header = ['bbox', 'track_id', 'object_name', 'time_date','bbox_image_path', 'confidence', 'score']
     # Create a csv using pandas dataframe to_csv function, set the column names to be the csv_header list index False
-
+    pd.DataFrame(columns=csv_header).to_csv(csv_filename, index=False)
     # set the frame_counter to zero
     fame_counter = 0
 
