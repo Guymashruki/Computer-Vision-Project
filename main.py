@@ -73,12 +73,22 @@ def run_main_routine_loop(video_path=None):
 
             # Initialize output video writer for anomaly_detection.mp4  width and height to be same as the video input
 
+
+            # --------------------------------- Lab 4 ---------------------------------------------------------------------------
+
+
+        # ---------------------------------------------------------lab3---------------------------------------------------
+
         # Detect objects
         bboxes, labels, confidences = detect_objects(result)
 
         # Track objects
         tracked_objects = track_objects(result, bboxes, labels, confidences, tracked_objects, bbox_path)
 
+        # ---------------------------------------------------------lab3---------------------------------------------------
+
+
+            # --------------------------------- Lab 4 ---------------------------------------------------------------------------
 
         # build routine map
         routine_map, detection_frame = build_detections_and_routine_map(tracked_objects, routine_map, width, height)
