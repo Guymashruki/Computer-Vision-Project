@@ -167,8 +167,8 @@ def run_main_anomaly_loop(video_name_routine=None):
 
 
             # get the height, and width, from the original frame
-            height = 0
-            width = 0
+            height = result.orig_img.shape[0]
+            width = result.orig_img.shape[1]
 
             # Initialize video_writer_ptr for anomaly_detection.mp4  width and height to be same as the video input
             fps = 30 # frame per second
@@ -252,9 +252,10 @@ def track_objects(result=None, bboxes=None, labels=None, confidences=None, track
 
         bbox_image_path = ""
         # if save_bbox_images is True
-        if save_bbox_images:
+        if save_bbox_images==True:
 
             # bounding box image name is the track_id_time_date.jpg
+
             filename = f"{object_name}_{track_id}_{time_date}.jpg"
             # Save bounding box image to the bbox_path
             if bbox_path:
@@ -267,6 +268,7 @@ def track_objects(result=None, bboxes=None, labels=None, confidences=None, track
             bbox_image_path = filepath
         # Add tracked track_id, object_name, time_date, bbox_image_path confidence to a tracked_objects dictionary with the track_id as its key
         tracked_objects[track_id] = {
+            "track_id": track_id,
             "object_name": object_name,
             "time_date": time_date,
             "confidence": confidence,
