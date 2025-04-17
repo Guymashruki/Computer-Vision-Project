@@ -14,9 +14,10 @@ from sklearn.metrics import precision_recall_curve, roc_curve, roc_auc_score, av
 def generate_precision_recall_auc_graphs(y_true, y_predict, version, show_threshold=True):
     #---------------------------------------------------------lab3---------------------------------------------------
     # get the precision, recall and thresholds using precision_recall_curve function[1, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0]
-    recall, precision, thresholds_pr  = [[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                                         [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                                         [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] # fix this line!!! use drop_intermediate=False
+   # recall, precision, thresholds_pr  = [[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    #                                     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+     #                                    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] # fix this line!!! use drop_intermediate=False
+    recall, precision, thresholds_pr = precision_recall_curve(y_true, y_predict)
     #---------------------------------------------------------lab3---------------------------------------------------
 
 
@@ -51,19 +52,13 @@ def generate_precision_recall_auc_graphs(y_true, y_predict, version, show_thresh
     fpr, tpr, thresholds_roc = [[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                                 [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                                 [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] # fix this line!!! use drop_intermediate=False
+    fpr, tpr, thresholds_roc = roc_curve(y_true, y_predict)
+
     #---------------------------------------------------------lab3---------------------------------------------------
 
     # get the auc using roc_auc_score
     auc = 0
 
-    # plt.figure('ROC curve')
-    # plt.title('ROC curve')
-    #
-    # plt.plot(fpr, tpr, label=version + f' Auc ={np.round(auc, decimals=2)}')
-    #
-    # plt.xlabel('fpr')
-    #
-    # plt.ylabel('tpr')
 
     labels = [str(float(int(i * 100)) / 100) for i in thresholds_roc[1:]]
 
@@ -86,7 +81,20 @@ if __name__ == "__main__":
 
     y_predict = ((100 * np.arange(1, -1 / (len(y_true) - 1), -1 / (len(y_true) - 1))).astype(np.int32)).astype(
         np.float32) / 100
-    generate_precision_recall_auc_graphs(y_true, y_predict, version='v1', show_threshold=False)
+    recall, precision, thresholds_pr, fpr, tpr, thresholds_roc = generate_precision_recall_auc_graphs(y_true, y_predict, version='v1', show_threshold=False)
+
+    auc = roc_auc_score(y_true, y_predict)
+    aps = average_precision_score(y_true, y_predict)
+
+     plt.figure('ROC curve')
+     plt.title('ROC curve')
+
+     plt.plot(fpr, tpr, label = f' Auc ={np.round(auc, decimals=2)}')
+
+     plt.xlabel('fpr')
+
+     plt.ylabel('tpr')
+
     y_true = [1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0]
     generate_precision_recall_auc_graphs(y_true, y_predict, version='v2', show_threshold=False)
 

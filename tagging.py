@@ -81,7 +81,7 @@ class TaggingSystem:
 
             if self.continous_play:
                 self.current_index = (self.current_index + 1) % len(self.current_index_list)
-        self.data.to_csv( 'tagged.csv', index=False)
+        self.data.to_csv(self.csv_file, index=False)
 
     def extract_track_data(self):
         found_pandas = [False]

@@ -3,6 +3,9 @@ import cv2
 import gdown
 import matplotlib.pyplot as plt
 import matplotlib
+from sympy import false
+from torch.ao.quantization import compare_results
+
 matplotlib.use('TkAgg')
 import numpy as np
 from precision_recall_roc import generate_precision_recall_auc_graphs
@@ -61,6 +64,22 @@ def test_check_created_roc_precision_curve_file(roc_curve_gt_file_name, roc_curv
     # Create a dictionary to store the results of comparing lists from ground truth data and calculated values
     # Each key represents a metric (e.g., recall1, precision1), and the value stores the result of comparing the lists
     # from ground truth with the calculated values (e.g., recall1_gld with recall1).
+    compare_results = {
+        'recall1':compare_lists(recall1_gld, recall1),
+        'precision1':compare_lists(precision1_gld, precision1),
+        'thresholds_pr1':compare_lists(thresholds_pr1_gld, thresholds_pr1),
+        'fpr1':compare_lists(fpr1_gld, fpr1),
+        'tpr1':compare_lists(tpr1_gld, tpr1),
+        'thresholds_roc1': compare_lists(thresholds_roc1_gld, thresholds_roc1),
+
+        'recall2':compare_lists(recall2_gld, recall2),
+        'precision2':compare_lists(precision2_gld, precision2),
+        'thresholds_pr2': compare_lists(thresholds_pr2_gld, thresholds_pr2),
+        'fpr2': compare_lists(fpr2_gld, fpr2),
+        'tpr2': compare_lists(tpr2_gld, tpr2),
+        'thresholds_roc2': compare_lists(thresholds_roc2_gld, thresholds_roc2)
+
+    }
 
     # 5. Print the comparison results
     # Iterate through each item in the compare_results dictionary
@@ -68,6 +87,12 @@ def test_check_created_roc_precision_curve_file(roc_curve_gt_file_name, roc_curv
     # If no False values exist, that means the lists are identical.
     # Print that the lists are the same if no differences were found.
     # If there is a False (i.e., a difference), raise an assertion error with a message indicating which lists differ.
+    for key, value in compare_results.items():
+        if not False in value:
+            print(f'{key} lists are the same')
+        else:
+            assert False, f'{key} lists are difference'
+
     #---------------------------------------------------------lab3---------------------------------------------------
     assert False # change this
     pass
