@@ -244,14 +244,17 @@ def track_objects(result=None, bboxes=None, labels=None, confidences=None, track
         # extract x_upper_left, y_upper_left, x_lower_right, y_lower_right from the bounding box as numpy to list
         x_upper_left, y_upper_left, x_lower_right, y_lower_right =bbox
         # Extract tracked object information (track_id, object_name, time_date, confidence)
-        (track_id, object_name, time_date, confidence) = (current_ids[index], labels[index], time_date[index], confidence[index])
+        track_id = current_ids[index]
+        object_name = labels[index]
+        time_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        confidences = confidences[index]
         # crop the bounding box from the frame
         cropped_frame = result.orig_img[y_upper_left:y_lower_right, x_upper_left:x_lower_right, :]
         # resize the bounding box to 72X72 pixels
         cropped_frame = cv2.resize(cropped_frame, (72,72))
 
         bbox_image_path = ""
-        # if save_bbox_images is True
+     # if save_bbox_images is True
         if save_bbox_images:
 
             # bounding box image name is the track_id_time_date.jpg
@@ -269,7 +272,7 @@ def track_objects(result=None, bboxes=None, labels=None, confidences=None, track
         tracked_objects[track_id] = {
             "object_name": object_name,
             "time_date": time_date,
-            "confidence": confidence,
+            "confidence": confidences,
             "bbox_image_path": bbox_image_path
         }
 

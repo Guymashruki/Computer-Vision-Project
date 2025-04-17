@@ -37,13 +37,19 @@ def test_check_created_csv_bbox(input_video_name, input_video_link, gt_csv_file_
 
 
     # Define the columns you want to check 'track_id', 'object_name'
+    columns_to_check = ['track_id', 'object_name']
 
     # Compare only the first 3 rows for these columns
-
+    diff = ~(dataframe_gt[columns_to_check].iloc[0:3] == dataframe[columns_to_check].iloc[0:3])
 
     # Compare element-wise and track differences
+    for column in columns_to_check:
+        for row_index in diff.index[diff[column]]:
+            assert False, (f'differente in {column} at index {row_index}: dataframe_gt[da{dataframe_gt.iloc[row_index, column]}'
+                           f'dataframe[da{dataframe.iloc[row_index, column]}')
+
 
 
     # Assert false if different objects and print their values and indices
-    assert False # fix this line!!!
+     # fix this line!!!
     pass
