@@ -22,8 +22,11 @@ def test_check_created_jpg_file(input_video_name, input_video_link, jpg_file_nam
     input_video_name = os.path.join(current_directory, input_video_name)
     if not os.path.exists(input_video_name):
         gdown.download(input_video_link, input_video_name)
-    # run_main_anomaly_loop(input_video_name) # no need to run this!
+    run_main_anomaly_loop(input_video_name) # no need to run this!
     # assert True if 1.0_*.jpg file exists in /bbox_images directory
-    assert False, f'{jpg_file_name} does not exist' # !!!!!fix this!!!!!!
+    bbox_images_dir = os.path.join(current_directory, 'bbox_images')
+    bbox_images_name =os.path.join(bbox_images_dir, jpg_file_name)
+    if not glob.glob(bbox_images_name):
+        assert False, f'{jpg_file_name} does not exist'  # !!!!!fix this!!!!!!
 
     pass
