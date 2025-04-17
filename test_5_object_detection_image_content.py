@@ -28,10 +28,11 @@ def test_check_created_jpg_file(input_video_name, input_video_link, jpg_file_nam
     # assert True if one of the 1.0_*.jpg files in /bbox_images is absolute difference from jpg_gt_file_name is smaller than size
     files = glob.glob(f'{current_directory}/bbox_images/{jpg_file_name}')
     im_gt = cv2.imread(jpg_gt_file_name)
+
     found_one_file = False
     for file in files:
-        Im = cv2.imread(file)
-        abs_diff = np.abs(Im.astype(np.float32) - im_gt.astype(np.float32))
+        img = cv2.imread(file)
+        abs_diff = np.abs(img.astype(np.float32) - im_gt.astype(np.float32))
         if np.sum(abs_diff) < size:
             found_one_file = True
     if not found_one_file:
