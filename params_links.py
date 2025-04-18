@@ -9,7 +9,7 @@ def test1_link():
 def object_detection_left_gt_link():
     return 'https://drive.google.com/uc?id=140w9WYEFhjeY88nbah-KDRfavpJx4Yd7'
 def object_detection_left_right_side_gt_link():
-    return 'https://drive.google.com/uc?id=1L41SymCemjRlCeFnFfnJI2qjZQYAoSAc'
+    return 'https://drive.google.com/uc?id=1VwUXyNmgMGTPiyxDaf6ScoeuA52Iiszl'
 def routine_map_left_right_roads_gt_link():
     return 'https://drive.google.com/uc?id=1WMZldFG-dK6A_zY4Y9un-XWqCpry-1l4'
 
