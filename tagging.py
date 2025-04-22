@@ -81,7 +81,7 @@ class TaggingSystem:
 
             if self.continous_play:
                 self.current_index = (self.current_index + 1) % len(self.current_index_list)
-        self.data.to_csv(self.csv_file, index=False)
+        self.data.to_csv( 'tagged.csv', index=False)
 
     def extract_track_data(self):
         found_pandas = [False]
@@ -114,45 +114,28 @@ class TaggingSystem:
         # ---------------------------------------------------------lab3---------------------------------------------------
 
         # get count = the number of average events inside the bounding box of the self.routine_map rounded to 0 decimal points
-        (x_upper_left, y_upper_left, x_lower_right, y_lower_right) = bbox
-        count = np.round(np.mean(self.routine_map[x_upper_left:x_lower_right, y_upper_left:y_lower_right]),0)
 
         # draw rectangle with the bounding box boundaries over the self.display_img
-        cv2.rectangle(self.display_img, (x_upper_left, y_upper_left), (x_lower_right, y_lower_right), (255, 0, 255), 1)
 
         # above each bounding box draw text with the following info: f"ID: {track_id}, Obj: {object_name} {confidence}, counts: {counts}
-        cv2.putText(
-            self.display_img,
-            f'ID: {track_id} Obj: {object_name} {confidence} Count: {count}',
-            (x_upper_left, y_upper_left),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.5,
-            (255, 255, 255),
-            1
-        )
 
         # get the bbox_image_path from the self.current_track_df at location current_indx
-        bbox_img_path = self.current_track_df.loc[current_indx, 'bbox_img_path']
 
         # read the bbox_image_path image into self.bbox_image
-        self.bbox_image = cv2.imread(bbox_img_path)
 
         # resized_bbox_image the self.bbox_image to have the same size as the bounding bbox
-        # put the resized_bbox_image inside self.display_img at the location of the bounding boxes  `
-        self.display_img[y_upper_left:y_lower_right, x_upper_left:x_lower_right] = (cv2.resize(self.bbox_image,
-                                                                                               [x_lower_right - x_upper_left, y_lower_right - y_upper_left]))
 
         # put the resized_bbox_image inside self.display_img at the location of the bounding boxes
         # ---------------------------------------------------------lab3---------------------------------------------------
 
-       # bbox_image_path = os.path.join(self.current_track_df.loc[current_indx, 'bbox_image_path'])
-       # self.bbox_image = cv2.imread(bbox_image_path)
-    # (y_upper_left, x_upper_left, y_lower_right, x_lower_right) = bbox
-      #  counts = np.round(np.mean(self.routine_map[x_upper_left: x_lower_right, y_upper_left :y_lower_right]),1)
-       #cv2.putText(self.display_img, f"ID: {track_id}, Obj: {object_name} {confidence}, counts: {counts}",
-       #             (bbox[0], bbox[1] - 10), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 1)
-       # self.display_img[bbox[1]:bbox[3], bbox[0]:bbox[2], :] = cv2.resize(self.bbox_image, [bbox[2] - bbox[0],
-       #                                                                                         bbox[3] - bbox[1]])
+        bbox_image_path = os.path.join(self.current_track_df.loc[current_indx, 'bbox_image_path'])
+        self.bbox_image = cv2.imread(bbox_image_path)
+        (y_upper_left, x_upper_left, y_lower_right, x_lower_right) = bbox
+        counts = np.round(np.mean(self.routine_map[x_upper_left: x_lower_right, y_upper_left :y_lower_right]),0)
+        cv2.putText(self.display_img, f"ID: {track_id}, Obj: {object_name} {confidence}, counts: {counts}",
+                    (bbox[0], bbox[1] - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 2)
+        self.display_img[bbox[1]:bbox[3], bbox[0]:bbox[2], :] = cv2.resize(self.bbox_image, [bbox[2] - bbox[0],
+                                                                                                  bbox[3] - bbox[1]])
 
 
 
