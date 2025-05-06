@@ -20,21 +20,23 @@ import params_links
 # --------------------------------- Lab 4 ---------------------------------------------------------------------------
 def build_detections_and_routine_map(tracked_objects=None, routine_map=None, width=None, height=None):
 
-    detection_frame = [[0,0],[0,0]]  # please !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line! such that the detection frame is zeros array size as the original frame
+    detection_frame = np.zeros((height, width))  # please !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line! such that the detection frame is zeros array size as the original frame
 
     # go over all the tracked objects and:
-
+       for track_object_index in tracked_objects.keys():
         # extract the x_upper_left, y_upper_left, x_lower_right, y_lower_right from the tracked_objects dictionary bbox key
-
+        (x_upper_left, y_upper_left, x_lower_right,y_lower_right) = tracked_objects[track_object_index]['bbox']
         # calculate w and h
-
+        h = y_lower_right - y_upper_left
+        w = x_lower_right - x_upper_left
         # set the current detection as np.ones by the size w,h
-
+        detection = np.ones((h,w))
         # create the detection frame by adding the detection at location x,y
-
+        detection_frame[y_upper_left:y_lower_right] += detection
         # create the routine map frame by adding the detection at location x,y
+        routine_map[y_upper_left:y_lower_right, x_upper_left:x_lower_right] = detection
 
-    return routine_map, detection_frame
+        return routine_map, detection_frame
 
 # --------------------------------- Lab 4 ---------------------------------------------------------------------------
 
@@ -66,14 +68,15 @@ def run_main_routine_loop(video_path=None):
             cv2.imwrite('background.png', result.orig_img) #!!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!!
 
             # Initialize routine routine_map as a frame of ones as size of the result.orig_img
-            routine_map = np.ones((height,width ,channels), dtype=np.float32)  #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+            routine_map = np.ones((height,width ), dtype=np.float32)  #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
             # ---------------------------------------------------------lab3---------------------------------------------------
             
             # --------------------------------- Lab 4 ---------------------------------------------------------------------------
 
             # Initialize output video writer for anomaly_detection.mp4  width and height to be same as the video input
-
-
+            fps = 30
+            fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+            out = cv2.VideoWriter('anomaly_detection.mp4', fourcc, fps, (width,height))
             # --------------------------------- Lab 4 ---------------------------------------------------------------------------
 
 
@@ -96,6 +99,7 @@ def run_main_routine_loop(video_path=None):
         # show results (original frame, detection fame, noamalized routine_map as colormap_jet  # keep in comment for github
 
         # save detection frame to the output video
+        #out.write(output_frame)
 
         # is pressed escape than break
         if cv2.waitKey(1) & 0xFF == ord('q'):
@@ -107,7 +111,7 @@ def run_main_routine_loop(video_path=None):
 
 
     # release the output video
-
+    out.release()
     # Close all windows
 
     # --------------------------------- Lab 4 ---------------------------------------------------------------------------
