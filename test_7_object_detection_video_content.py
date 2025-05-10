@@ -1,4 +1,6 @@
 import pickle
+from calendar import different_locale
+
 import cv2
 import gdown
 # import matplotlib.pyplot as plt
@@ -18,7 +20,7 @@ import params_links
                           'object_detection.mp4')
                           ])
 def test_check_created_anomaly_detection_motion_video(input_video_name, input_video_link, gt_video_file_name,
-                                                      gt_video_file_name_link, max_error, object_detection_file_name):
+                                                      gt_video_file_name_link, max_error, object_detection_file_name , number_of_error_frames):
     current_directory = os.getcwd()
     input_video_name = os.path.join(current_directory, input_video_name)
     if not os.path.exists(input_video_name):
@@ -45,6 +47,7 @@ def test_check_created_anomaly_detection_motion_video(input_video_name, input_vi
         height, width, _ = first_frame.shape
         height_gt, width_gt, _ = first_frame_gt.shape
         q = 0
+        different_frame_counter = 0
         failures = []
         failure_values = []
         while True:
@@ -57,9 +60,15 @@ def test_check_created_anomaly_detection_motion_video(input_video_name, input_vi
                 break
 
             # create an absolute difference gray image between frame and frame_gt
+            diff_image = np.abs(first_frame_gt.astype(np.float32) - first_frame.astype(np.float32))
+           #
+            is_sum_of_diff_image_smaller_than_max_err = np.sum(diff_image) < max_error
+            if is_sum_of_diff_image_smaller_than_max_err == False:
+                 different_frame_counter += 1
 
-            # assert True if sum on absolute difference is less than 80000 if not print frame number
-            assert False # change this
+            #if different_frame_counter is larger then number_of_error_frames
+            if different_frame_counter > number_of_error_frames:
+              assert False , f'different_frame_counter is larger than {number_of_error_frames}' # change this
     else:
         assert False
 

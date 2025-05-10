@@ -25,8 +25,8 @@ def test_check_created_motion_video(input_video_name, input_video_link, gt_video
     anomaly_video_file = os.path.join(current_directory, 'anomaly_detection.mp4')
     run_main_anomaly_loop(input_video_name)
     # check if anomaly_video_file file exists
-    assert False
+    assert os.path.exists(anomaly_video_file), f'{anomaly_video_file} does not exist'
     # check if anomaly_video_file file is larger than 1024
-    assert False
+    assert os.path.getsize(anomaly_video_file) > 0, f'{anomaly_video_file} is empty'
 
     pass

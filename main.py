@@ -11,8 +11,8 @@ import time
 import numpy as np
 import cv2
 # from matplotlib import pyplot as plt
-# import matplotlib
-# matplotlib.use('TkAgg')
+ import matplotlib
+ matplotlib.use('TkAgg')
 from pathlib import Path
 from ultralytics import YOLO
 import os
@@ -174,7 +174,8 @@ def anomaly_detection(tracked_objects=None, routine_map=None, result=None, heigh
 def run_main_anomaly_loop(video_name_routine=None):
     csv_filename, results, bbox_path, frame_counter = init_system(video_name_routine)
 
-    routine_map = 0 # !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line!!!! Read routine_map from routine_map.pkl
+    with open('routine_map.pkl', 'rb') as f:
+    routine_map = pickle.load(f)# !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line!!!! Read routine_map from routine_map.pkl
 
     for result in results:
         # Initialize dictionary to store tracked objects
@@ -192,12 +193,13 @@ def run_main_anomaly_loop(video_name_routine=None):
 
 
             # get the height, and width, from the original frame
-            height = 0
-            width = 0
+            height = result.orig_img.shape[0]
+            width = result.orig_img.shape[1]
 
             # Initialize video_writer_ptr for anomaly_detection.mp4  width and height to be same as the video input
             fps = 30 # frame per second
-            video_writer_ptr = 0 # !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line
+            fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+            video_writer_ptr = cv2.VideoWriter('anomaly_detection.mp4', fourcc, fps, (width, height))
 
         # Detect objects
         bboxes, labels, confidences = detect_objects(result=result)

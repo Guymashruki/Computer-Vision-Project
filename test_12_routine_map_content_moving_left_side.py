@@ -36,8 +36,9 @@ def test_left_side_routine_map_as_pkl_when_input_moving_left_side(input_video_na
         height, width = heatmap_gt.shape
         left_half_heatmap = heatmap[:, :width // 2 + 20]
         left_half_heatmap_gt = heatmap_gt[:, :width // 2 + 20]
+        abs_sum = np.sum(np.abs(left_half_heatmap.astype(np.float32) - left_half_heatmap_gt.astype(
+            np.float32)))  # absolute sum of difference between right_half_heatmap and right_half_heatmap_gt smaller then max_error
 
-
-        # assert True if sum of absolute difference between left_half_heatmap_gt and left_half_heatmap is smaller
-        # than max_error
-        assert False
+        assert abs_sum < max_error, f'error abs_sum = {abs_sum} larger then {max_error}'  # absolute sum of difference between right_half_heatmap and right_half_heatmap_gt smaller then max_error
+    else:
+        assert False, f'file {pkl_file_path} does not exists'

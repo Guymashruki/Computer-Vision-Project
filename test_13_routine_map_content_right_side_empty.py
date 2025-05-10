@@ -38,4 +38,9 @@ def test_routine_map_as_pkl_right_side_empty_when_input_is_motionless(input_vide
         right_half_heatmap_gt = heatmap_gt[:, width // 2 + 20:]
         # assert True if sum of absolute difference between right_half_heatmap_gt and right_half_heatmap is smaller
         # than max_error
+        abs_sum = np.sum(np.abs(right_half_heatmap.astype(np.float32) - right_half_heatmap_gt.astype(
+            np.float32)))  # absolute sum of difference between right_half_heatmap and right_half_heatmap_gt smaller then max_error
+
+        assert abs_sum < max_error, f'error abs_sum = {abs_sum} larger then {max_error}'  # absolute sum of difference between right_half_heatmap and right_half_heatmap_gt smaller then max_error
+    else:
         assert False

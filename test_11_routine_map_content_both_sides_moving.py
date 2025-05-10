@@ -14,7 +14,13 @@ import params_links
                             params_links.test1_link(),
                            'routine_map_left_right_roads_gt.pkl',
                            params_links.routine_map_left_right_roads_gt_link(),
+                           1280 * 720 / 2)],
+                         [('routine_frame.mp4',
+                           params_links.routine_frame_link(),
+                           'routine_map_left_road_gt.pkl',
+                           params_links.routine_map_left_road_gt_link(),
                            1280 * 720 / 2)])
+
 def test_run_main_anomaly_loop_saves_good_heat_map_as_pkl(input_video_name, input_video_link,
                                                           heatmap_gt_file_name, heatmap_gt_file_link,
                                                           max_error):
@@ -37,6 +43,8 @@ def test_run_main_anomaly_loop_saves_good_heat_map_as_pkl(input_video_name, inpu
         height, width = heatmap_gt.shape
         right_half_heatmap = heatmap[:, width // 2 + 20:]
         right_half_heatmap_gt = heatmap_gt[:, width // 2 + 20:]
-        assert False # absolute sum of difference between right_half_heatmap and right_half_heatmap_gt smaller then max_error
+        abs_sum = np.sum(np.abs(right_half_heatmap.astype(np.float32) - right_half_heatmap_gt.astype(np.float32))) # absolute sum of difference between right_half_heatmap and right_half_heatmap_gt smaller then max_error
+
+        assert abs_sum < max_error, f'error abs_sum = {abs_sum} larger then {max_error}' # absolute sum of difference between right_half_heatmap and right_half_heatmap_gt smaller then max_error
     else:
         assert False
