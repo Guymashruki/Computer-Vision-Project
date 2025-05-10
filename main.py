@@ -1,4 +1,7 @@
 import pickle
+from pickletools import uint8
+
+import matplotlib.pyplot as plt
 import pandas as pd
 from datetime import datetime
 from collections import defaultdict
@@ -23,7 +26,7 @@ def build_detections_and_routine_map(tracked_objects=None, routine_map=None, wid
     detection_frame = np.zeros((height, width))  # please !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line! such that the detection frame is zeros array size as the original frame
 
     # go over all the tracked objects and:
-       for track_object_index in tracked_objects.keys():
+    for track_object_index in tracked_objects.keys():
         # extract the x_upper_left, y_upper_left, x_lower_right, y_lower_right from the tracked_objects dictionary bbox key
         (x_upper_left, y_upper_left, x_lower_right,y_lower_right) = tracked_objects[track_object_index]['bbox']
         # calculate w and h
@@ -76,7 +79,7 @@ def run_main_routine_loop(video_path=None):
             # Initialize output video writer for anomaly_detection.mp4  width and height to be same as the video input
             fps = 30
             fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-            out = cv2.VideoWriter('anomaly_detection.mp4', fourcc, fps, (width,height))
+            out = cv2.VideoWriter('object_detection.mp4', fourcc, fps, (width,height))
             # --------------------------------- Lab 4 ---------------------------------------------------------------------------
 
 
@@ -96,10 +99,17 @@ def run_main_routine_loop(video_path=None):
         # build routine map
         routine_map, detection_frame = build_detections_and_routine_map(tracked_objects, routine_map, width, height)
 
-        # show results (original frame, detection fame, noamalized routine_map as colormap_jet  # keep in comment for github
-
         # save detection frame to the output video
+        detection_frame = cv2.cvtColor((detection_frame * 255).astype(np.unit8), cv2.COLOR_GRAY2BGR)
+        # show results (original frame, detection fame, noamalized routine_map as colormap_jet  # keep in comment for github
+        cv2.imshow('Frame', result.plot())
+        cv2.imshow('detections', detection_frame)
+        routine_map_display = (routine_map/np.max(routine_map)*255).astype(np.uint8)
+        routine_map_display = cv2.applyColorMap(routine_map_display, cv2.COLORMAP_JET)
+        cv2.imshow('routine_map', routine_map_display)
+
         #out.write(output_frame)
+        out.write(detection_frame)
 
         # is pressed escape than break
         if cv2.waitKey(1) & 0xFF == ord('q'):
@@ -108,12 +118,13 @@ def run_main_routine_loop(video_path=None):
     # Save routine_map.pkl
     with open('routine_map.pkl', 'wb') as f:
         pickle.dump(routine_map, f)
-
+    #plt.imshow(routine_map)
+    #plt.show()
 
     # release the output video
     out.release()
     # Close all windows
-
+    cv2.destroyAllWindows()
     # --------------------------------- Lab 4 ---------------------------------------------------------------------------
 
 pass
