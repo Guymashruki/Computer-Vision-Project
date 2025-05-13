@@ -11,8 +11,8 @@ import time
 import numpy as np
 import cv2
 # from matplotlib import pyplot as plt
- import matplotlib
- matplotlib.use('TkAgg')
+# import matplotlib
+ #matplotlib.use('TkAgg')
 from pathlib import Path
 from ultralytics import YOLO
 import os
@@ -175,7 +175,7 @@ def run_main_anomaly_loop(video_name_routine=None):
     csv_filename, results, bbox_path, frame_counter = init_system(video_name_routine)
 
     with open('routine_map.pkl', 'rb') as f:
-    routine_map = pickle.load(f)# !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line!!!! Read routine_map from routine_map.pkl
+        routine_map = pickle.load(f)# !!!!!!!!!!!!!!!!fix this!!!!!!!!!!!!!!! line!!!! Read routine_map from routine_map.pkl
 
     for result in results:
         # Initialize dictionary to store tracked objects
