@@ -159,3 +159,4 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
 /.idea/practical_intro_to_computer_vision_course.iml
+"yolov8x.pt" 
