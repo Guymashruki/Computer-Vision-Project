@@ -29,7 +29,7 @@ def test_check_created_csv_bbox(input_video_name, input_video_link, gt_csv_file_
     if not os.path.exists(gt_csv_file_name):
         gdown.download(gt_csv_file_name_link, gt_csv_file_name)
 
-    # Ensure tracked_objects.csv exists and is not empty
+    # E*nsure tracked_objects.csv exists and is not empty
     assert os.path.exists(csv_file_name), f"{csv_file_name} does not exist"
     assert os.path.getsize(csv_file_name) > 0, f"{csv_file_name} is empty"
 

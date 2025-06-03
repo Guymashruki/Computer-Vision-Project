@@ -7,6 +7,7 @@ from main import run_main_routine_loop, run_main_anomaly_loop
 import pytest
 import os
 import params_links
+#*
 @pytest.mark.order(2)
 @pytest.mark.parametrize("input_video_name, input_video_link, csv_file_name, size",
                          [('test1.mp4',

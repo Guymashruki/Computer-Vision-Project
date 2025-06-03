@@ -127,7 +127,7 @@ def run_main_routine_loop(video_path=None):
 
 pass
 
-# ------------------------------------------------------- Lab 5 -----------------------------------------------------
+# -*------------------------------------------------------ Lab 5 -----------------------------------------------------
 # פונקציה הושלמה
 def anomaly_detection(tracked_objects=None, routine_map=None, result=None, height=None, width=None, out=None):
     # Create probability map (normalized routine map by dividing each pixel by its maximum global value)
