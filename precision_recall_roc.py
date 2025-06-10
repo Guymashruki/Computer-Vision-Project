@@ -76,7 +76,7 @@ def generate_precision_recall_auc_graphs(y_true, y_predict, version, show_thresh
 
     return recall, precision, thresholds_pr, fpr, tpr, thresholds_roc
 
-if __name__ == "__main__":
+if __name__ == "_main_":
     y_true = [1, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0]
 
     y_predict = ((100 * np.arange(1, -1 / (len(y_true) - 1), -1 / (len(y_true) - 1))).astype(np.int32)).astype(
@@ -86,14 +86,14 @@ if __name__ == "__main__":
     auc = roc_auc_score(y_true, y_predict)
     aps = average_precision_score(y_true, y_predict)
 
-     plt.figure('ROC curve')
-     plt.title('ROC curve')
+    plt.figure('ROC curve')
+    plt.title('ROC curve')
 
-     plt.plot(fpr, tpr, label = f' Auc ={np.round(auc, decimals=2)}')
+    plt.plot(fpr, tpr, label = f' Auc ={np.round(auc, decimals=2)}')
 
-     plt.xlabel('fpr')
+    plt.xlabel('fpr')
 
-     plt.ylabel('tpr')
+    plt.ylabel('tpr')
 
     y_true = [1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0]
     generate_precision_recall_auc_graphs(y_true, y_predict, version='v2', show_threshold=False)
@@ -120,4 +120,3 @@ if __name__ == "__main__":
     plt.savefig('precision_recall.png')  # Change the extension to save in different formats, e.g., .pdf, .svg
     plt.figure('ROC curve')
     plt.savefig('roc_curve.png')  # Change the extension to save in different formats, e.g., .pdf, .svg
-

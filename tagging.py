@@ -10,7 +10,7 @@ import numpy as np
 
 
 class TaggingSystem:
-    def __init__(self, csv_file, background_image, routine_map_file_name):
+    def _init_(self, csv_file, background_image, routine_map_file_name):
         self.current_index_list = None
         self.csv_file = csv_file
         with open(routine_map_file_name, 'rb') as f:
@@ -151,5 +151,5 @@ def main():
     cv2.destroyAllWindows()
 
 
-if __name__ == "__main__":
+if _name_ == "_main_":
     main()
