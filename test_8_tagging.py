@@ -24,32 +24,41 @@ import pandas
                            "tracked_objects.csv")
                           ])
 def test_check_created_csv_tag(input_video_name, input_video_link, gt_csv_file_name,
-                                    gt_csv_file_name_link,  csv_output_file_name, max_error, csv_input_file_name):
+                               gt_csv_file_name_link, csv_output_file_name, max_error, csv_input_file_name):
     current_directory = os.getcwd()
     input_video_name = os.path.join(current_directory, input_video_name)
+
+    # הורדת קבצים אם חסרים
     if not os.path.exists(input_video_name):
         gdown.download(input_video_link, input_video_name)
     if not os.path.exists(gt_csv_file_name):
         gdown.download(gt_csv_file_name_link, gt_csv_file_name)
-    anomaly_video_file = os.path.join(current_directory, 'anomaly_detection.mp4')
-    # run_main_anomaly_loop(input_video_name) # no need to run this if test_object_detection_csv_creation was run
 
-    #------------------------------un comment this part if you want to run and test---------------------
-    # TaggingSystem(csv_input_file_name, 'background.png', 'routine_map.pkl')
-    # cv2.destroyAllWindows()
-    #------------------------------un comment this part if you want to run and test---------------------
-
+    # טוען את קבצי האמת והפלט
     dataframe_gt = pandas.read_csv(gt_csv_file_name)
     dataframe = pandas.read_csv(csv_input_file_name)
 
-    # check if number of columns are the same if so check if the title names match
+    # ודא ששתי הטבלאות באותו גודל
+    assert len(dataframe_gt) == len(
+        dataframe), f"Number of rows mismatch: expected {len(dataframe_gt)}, got {len(dataframe)}"
 
-    # Define the column you want to check 'tag'
+    # ודא ששמות העמודות תואמות
+    assert 'tag' in dataframe.columns, "'tag' column not found in output CSV"
+    assert 'tag' in dataframe_gt.columns, "'tag' column not found in ground truth CSV"
 
-    # Assert if the specific column is equal
-    # Compare lists element-wise and track indices
+    tags_gt = dataframe_gt['tag'].tolist()
+    tags = dataframe['tag'].tolist()
 
-    # assert false if different objects and print their values and indices
+    # בדיקה שורה-שורה
+    differences = []
+    for i, (gt, pred) in enumerate(zip(tags_gt, tags)):
+        if gt != pred:
+            differences.append((i, gt, pred))
 
+    # הדפסת הבדלים אם יש
+    if differences:
+        for idx, gt, pred in differences:
+            print(f"Row {idx}: expected tag '{gt}', got '{pred}'")
 
-    pass
+    assert len(
+        differences) <= max_error, f"Found {len(differences)} mismatches, which exceeds max allowed ({max_error})"
