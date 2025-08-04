@@ -7,7 +7,7 @@ import numpy as np
 
 
 class TaggingSystem:
-    def __init__(self, csv_file, background_image, routine_map_file_name):
+    def __init__(self, csv_file, background_image, routine_map_file_name, autotag=False):
         self.current_index_list = None
         self.csv_file = csv_file
         with open(routine_map_file_name, 'rb') as f:
@@ -16,17 +16,23 @@ class TaggingSystem:
         self.background_image = cv2.addWeighted(cv2.imread(background_image), 0.3, heat_map, 0.7, 0)
         self.display_img = None
         self.data = pd.read_csv(self.csv_file)
-        self.data['tag'] = ''
+        self.data['tag'] = np.nan
         self.current_track_list = self.data['track_id'].unique()
         self.current_track = 1
         self.current_track_indx = 0
         self.key_pressed = 0
         self.current_track_df = None
-        self.extract_track_data()
         self.current_index = 0
         self.continous_play = False
         self.title = None
-        self.run_main_loop()
+
+        if autotag:
+            self.data['tag'] = 0
+            self.data['tag'] = self.data['tag'].astype('Int64')
+            self.data.to_csv('tagged.csv', index=False)
+        else:
+            self.extract_track_data()
+            self.run_main_loop()
 
     def create_heat_map(self):
         heatmap_normalized = self.routine_map / np.max(self.routine_map)
@@ -38,7 +44,7 @@ class TaggingSystem:
         while self.key_pressed != 27:  # 'esc'
             self.display_image()
             current_tag = self.data['tag'][self.current_index_list[self.current_index]]
-            if isinstance(current_tag, str) or current_tag == '':
+            if pd.isna(current_tag):
                 self.title = 'is this an anomaly?'
             elif current_tag == 1:
                 self.title = 'Anomaly'
@@ -72,7 +78,7 @@ class TaggingSystem:
             if self.continous_play:
                 self.current_index = (self.current_index + 1) % len(self.current_index_list)
 
-        # שמירת תוצאות
+        self.data['tag'] = self.data['tag'].astype('Int64')
         self.data.to_csv('tagged.csv', index=False)
 
     def extract_track_data(self):
@@ -86,9 +92,9 @@ class TaggingSystem:
                 self.current_track_df = self.data.loc[found_pandas]
                 self.current_index_list = self.current_track_df.index
             else:
-                if self.key_pressed == 32:  # 'space'
+                if self.key_pressed == 32:
                     self.current_track += 1
-                if self.key_pressed == 8:  # 'backspace'
+                if self.key_pressed == 8:
                     self.current_track -= 1
 
     def display_image(self):
@@ -128,7 +134,7 @@ class TaggingSystem:
 
 
 def main():
-    app = TaggingSystem("tracked_objects.csv", "background.png", "routine_map.pkl")
+    app = TaggingSystem("tracked_objects.csv", "background.png", "routine_map.pkl", autotag=False)
     cv2.destroyAllWindows()
 
 
