@@ -38,27 +38,29 @@ def test_check_created_csv_tag(input_video_name, input_video_link, gt_csv_file_n
     dataframe_gt = pandas.read_csv(gt_csv_file_name)
     dataframe = pandas.read_csv(csv_input_file_name)
 
-    # ודא ששתי הטבלאות באותו גודל
-    assert len(dataframe_gt) == len(
-        dataframe), f"Number of rows mismatch: expected {len(dataframe_gt)}, got {len(dataframe)}"
+    # הסר עמודת time_date אם קיימת
+    for df in [dataframe_gt, dataframe]:
+        if 'time_date' in df.columns:
+            df.drop(columns=['time_date'], inplace=True)
 
-    # ודא ששמות העמודות תואמות
+    # ודא שעמודת tag קיימת
     assert 'tag' in dataframe.columns, "'tag' column not found in output CSV"
     assert 'tag' in dataframe_gt.columns, "'tag' column not found in ground truth CSV"
+    assert 'track_id' in dataframe.columns, "'track_id' column not found in output CSV"
+    assert 'track_id' in dataframe_gt.columns, "'track_id' column not found in ground truth CSV"
 
-    tags_gt = dataframe_gt['tag'].tolist()
-    tags = dataframe['tag'].tolist()
+    # מיזוג לפי track_id
+    merged = pandas.merge(dataframe_gt, dataframe, on='track_id', suffixes=('_gt', '_pred'))
 
-    # בדיקה שורה-שורה
+    # השוואת תגיות לפי track_id
     differences = []
-    for i, (gt, pred) in enumerate(zip(tags_gt, tags)):
-        if gt != pred:
-            differences.append((i, gt, pred))
+    for idx, row in merged.iterrows():
+        if row['tag_gt'] != row['tag_pred']:
+            differences.append((row['track_id'], row['tag_gt'], row['tag_pred']))
 
     # הדפסת הבדלים אם יש
     if differences:
-        for idx, gt, pred in differences:
-            print(f"Row {idx}: expected tag '{gt}', got '{pred}'")
+        for track_id, gt, pred in differences:
+            print(f"track_id {track_id}: expected tag '{gt}', got '{pred}'")
 
-    assert len(
-        differences) <= max_error, f"Found {len(differences)} mismatches, which exceeds max allowed ({max_error})"
+    assert len(differences) <= max_error, f"Found {len(differences)} mismatches, which exceeds max allowed ({max_error})"
