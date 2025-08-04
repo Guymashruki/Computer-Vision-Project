@@ -4,13 +4,10 @@ import os
 import cv2
 import pandas as pd
 import numpy as np
-# from matplotlib import pyplot as plt
-# import matplotlib
-# matplotlib.use('TkAgg')
 
 
 class TaggingSystem:
-    def __init__(self, csv_file, background_image, routine_map_file_name):  # ✅ תיקון __init__
+    def __init__(self, csv_file, background_image, routine_map_file_name):
         self.current_index_list = None
         self.csv_file = csv_file
         with open(routine_map_file_name, 'rb') as f:
@@ -56,14 +53,12 @@ class TaggingSystem:
                 self.current_index = (self.current_index - 1) % len(self.current_index_list)
             if self.key_pressed == 121:  # 'y'
                 found_pandas = self.data['track_id'] == self.current_track_list[self.current_track_indx]
-                found_pandas_np = np.array(list(found_pandas))
-                self.data.loc[found_pandas, ['tag']] = list(np.ones(found_pandas_np[found_pandas_np == True].shape))
+                self.data.loc[found_pandas, ['tag']] = 1
                 self.key_pressed = 32
             if self.key_pressed == 110:  # 'n'
                 print(f'self.current_track={self.current_track}')
                 found_pandas = self.data['track_id'] == self.current_track_list[self.current_track_indx]
-                found_pandas_np = np.array(list(found_pandas))
-                self.data.loc[found_pandas, ['tag']] = list(np.zeros(found_pandas_np[found_pandas_np == True].shape))
+                self.data.loc[found_pandas, ['tag']] = 0
                 self.key_pressed = 32
             if self.key_pressed == 32:  # 'space'
                 self.current_track = np.clip(self.current_track + 1, 1, 100000000)
@@ -99,11 +94,19 @@ class TaggingSystem:
     def display_image(self):
         current_indx = self.current_index_list[self.current_index]
 
-        bbox = [int(np.ceil(float(x))) for x in self.current_track_df.loc[current_indx, 'bbox'].strip('[]').split(',')]
+        bbox_raw = self.current_track_df.loc[current_indx, 'bbox']
+        bbox_list = bbox_raw.strip('[]').split(',')
+        bbox = [int(np.ceil(float(x))) for x in bbox_list]
+
         self.display_img = copy.deepcopy(self.background_image)
         track_id = self.current_track_df.loc[current_indx]['track_id']
         object_name = self.current_track_df.loc[current_indx, 'object_name']
-        confidence = np.round(self.current_track_df.loc[current_indx, 'confidence'], 2)
+
+        try:
+            confidence = float(self.current_track_df.loc[current_indx, 'confidence'])
+            confidence = np.round(confidence, 2)
+        except ValueError:
+            confidence = 0.0
 
         bbox_image_path = os.path.join(self.current_track_df.loc[current_indx, 'bbox_image_path'])
         self.bbox_image = cv2.imread(bbox_image_path)
@@ -129,5 +132,5 @@ def main():
     cv2.destroyAllWindows()
 
 
-if __name__ == "__main__":  # ✅ תיקון תנאי ריצה
+if __name__ == "__main__":
     main()
